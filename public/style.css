@@ -270,6 +270,27 @@ dialog::backdrop { background: #10251e66; }
 .notification-item span { display: block; line-height: 1.5; }
 .notification-item small { display: block; margin-top: 8px; color: var(--muted); }
 .notification-item.unread { background: #edf2e9; }
+.recipient-cover { padding: 12px 0 8px; text-align: center; }
+.recipient-cover p { margin-inline: auto; max-width: 39ch; }
+.recipient-cover .section-label { color: var(--red); margin-top: 28px; }
+.letter-envelope { position: relative; display: block; width: 176px; height: 112px; margin: 20px auto; background: #eee4ce; border: 1px solid #d9caab; border-radius: 4px; box-shadow: 0 12px 0 -5px #24543e12; transform: rotate(-5deg); transition: transform .3s ease; }
+.letter-envelope::before { content: ''; position: absolute; inset: 0; background: #e4d6b8; clip-path: polygon(0 0, 50% 55%, 100% 0); }
+.letter-envelope::after { content: ''; position: absolute; inset: 0; background: #f3ead8; clip-path: polygon(0 100%, 50% 42%, 100% 100%); }
+.letter-envelope b { position: absolute; z-index: 1; top: 41px; left: 69px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #f5e6c9; background: var(--red); font: italic 22px Georgia, serif; }
+.recipient-cover:has(button:hover) .letter-envelope { transform: rotate(0deg) translateY(-6px); }
+.letter-opened { animation: letter-open .45s ease both; }
+@keyframes letter-open { from { opacity: 0; transform: translateY(14px) rotateX(-8deg); } to { opacity: 1; transform: none; } }
+.gift { transition: transform .35s ease, box-shadow .35s ease; }
+.gift::after, .bow { transition: translate .35s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .gift-scene:hover .gift { transform: perspective(500px) rotateY(-14deg) rotate(-4deg); box-shadow: 18px 22px 0 #173f3510; }
+  .gift-scene:hover .gift::after, .gift-scene:hover .bow { translate: 0 -12px; }
+  .group-row { transition: background-color .2s; }
+}
+#account button { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
 @media (max-width: 600px) {
   header { flex-wrap: wrap; height: auto; min-height: 80px; padding-block: 16px; gap: 16px; }
   #account { gap: 16px; flex-wrap: wrap; }

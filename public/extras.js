@@ -4,6 +4,29 @@ function avatarMarkup(person) {
     : `<span class="avatar" aria-hidden="true">${esc(person.name[0]?.toUpperCase() || '?')}</span>`;
 }
 
+function prepareRecipientLetter(card,gid) {
+  const key=`recipient-open:${user.id}:${gid}`;
+  let opened=false;
+  try{opened=sessionStorage.getItem(key)==='1';}catch{}
+  const letter=document.createElement('div');
+  letter.className='recipient-letter';
+  letter.id='recipient-letter';
+  letter.hidden=!opened;
+  while(card.firstChild)letter.append(card.firstChild);
+  const cover=document.createElement('div');
+  cover.className='recipient-cover';
+  cover.hidden=opened;
+  cover.innerHTML='<span class="letter-envelope" aria-hidden="true"><i></i><b>S</b></span><p class="section-label">Письмо для вас</p><h2>Ваш получатель уже выбран</h2><p>Откройте письмо, чтобы узнать имя и посмотреть желания. Его видите только вы.</p><button class="btn" id="reveal-recipient" aria-controls="recipient-letter">Узнать, кому дарю</button>';
+  card.append(cover,letter);
+  cover.querySelector('button').onclick=()=>{
+    try{sessionStorage.setItem(key,'1');}catch{}
+    cover.hidden=true;letter.hidden=false;
+    letter.classList.add('letter-opened');
+    const heading=letter.querySelector('.recipient-name');
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+  };
+}
+
 function wishRow(item = {}) {
   return `<fieldset class="wish-row">
     <div class="wish-row-heading"><span>Пожелание</span><button type="button" class="text-btn remove-wish">Убрать</button></div>
@@ -90,6 +113,7 @@ async function profileDialog() {
     </form>
     <section class="push-settings"><h3>Уведомления</h3>
       <p class="hint">О жеребьёвке, сообщениях и вручении за три дня до даты. Имена и текст чата в push не попадают.</p>
+      <p class="field-note">На iPhone добавьте сайт на экран «Домой», откройте его оттуда и включите уведомления. Нужна iOS 16.4 или новее.</p>
       <p id="push-status" class="hint">${!supported ? 'В этом браузере push недоступен. Уведомления можно читать внутри приложения.' : push.enabled ? 'Push включены для вашего аккаунта' : 'Push выключены'}</p>
       ${supported ? `<button class="btn secondary form-foot" id="toggle-push">${push.enabled ? 'Выключить push' : 'Включить push'}</button>${push.enabled ? '<button class="text-btn test-push" id="test-push">Проверить уведомление</button>' : ''}` : ''}
     </section>

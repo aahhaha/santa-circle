@@ -77,6 +77,9 @@ test('interface connects profile, wishlist items, draw and inbox to the real API
   assert.equal((await api('/groups/'+group.id)).body.drawn,false);
   click('#confirm-draw');
   await wait(()=>query('.recipient'));
+  assert.equal(query('#recipient-letter').hidden,true);
+  click('#reveal-recipient');
+  assert.equal(query('#recipient-letter').hidden,false);
   assert.ok(query('.main-column').firstElementChild.matches('.recipient'));
   assert.equal(query('.recipient-items h3').textContent,'Friend wish');
   click('#notifications');

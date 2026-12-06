@@ -27,7 +27,7 @@ function bindForm(id, fn) {
 }
 function click(id, fn) { document.querySelector('#'+id)?.addEventListener('click',async () => { try { await fn(); } catch(e) { toast(e.message,true); } }); }
 function accountView() {
-  account.innerHTML=user?`<button class="profile-button" id="profile">${avatarMarkup(user)}<span class="account-name">${esc(user.name)}</span></button><button class="text-btn" id="notifications">Уведомления</button><button class="text-btn" id="logout">Выйти</button>`:'<span class="header-note">Обмен подарками</span>';
+  account.innerHTML=user?`<button class="profile-button" id="profile" aria-label="Профиль: ${esc(user.name)}">${avatarMarkup(user)}<span class="account-name">${esc(user.name)}</span></button><button class="text-btn" id="notifications">Уведомления</button><button class="text-btn" id="logout">Выйти</button>`:'<span class="header-note">Обмен подарками</span>';
   click('profile',profileDialog);
   click('notifications',inboxDialog);
   if(user) updateNotificationCount().catch(()=>{});
@@ -286,6 +286,7 @@ async function openGroup(gid) {
   const side=document.createElement('aside');
   side.className='stack side-column';
   const personal=oldRight.querySelector('.recipient, .dark');
+  if(g.drawn) prepareRecipientLetter(personal,gid);
   if(personal) main.append(personal);
   const chat=oldRight.querySelector('#chat-form')?.closest('section');
   if(chat) main.append(chat);
