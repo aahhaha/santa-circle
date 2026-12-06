@@ -1,5 +1,5 @@
 function giftScene(extraClass = '') {
-  return `<button type="button" class="gift-scene gift-play ${extraClass}" aria-label="Открыть новогодний подарок"><span class="gift-halo" aria-hidden="true"></span><span class="gift" aria-hidden="true"><i class="bow"></i></span><span class="gift-surprise" aria-hidden="true">С Новым годом!</span>${Array.from({length:6},(_,i)=>`<span class="gift-spark spark-${i}" aria-hidden="true">✦</span>`).join('')}<span class="gift-caption" aria-hidden="true">Здесь маленький сюрприз</span></button>`;
+  return `<button type="button" class="gift-scene gift-play ${extraClass}" aria-label="Открыть новогодний подарок"><span class="gift-halo" aria-hidden="true"></span><span class="gift" aria-hidden="true"><i class="bow"></i></span><span class="gift-surprise" aria-hidden="true">С Новым годом!</span>${Array.from({length:6},(_,i)=>`<span class="gift-spark spark-${i}" aria-hidden="true">✦</span>`).join('')}<span class="gift-caption" aria-hidden="true">Нажмите на подарок</span></button>`;
 }
 
 document.addEventListener('click', event => {
@@ -28,7 +28,7 @@ function prepareRecipientLetter(card,gid) {
   const cover=document.createElement('div');
   cover.className='recipient-cover';
   cover.hidden=opened;
-  cover.innerHTML='<span class="letter-envelope" aria-hidden="true"><i></i><b>S</b></span><p class="section-label">Письмо для вас</p><h2>Ваш получатель уже выбран</h2><p>Откройте письмо, чтобы узнать имя и посмотреть желания. Его видите только вы.</p><button class="btn" id="reveal-recipient" aria-controls="recipient-letter">Узнать, кому дарю</button>';
+  cover.innerHTML='<span class="letter-envelope" aria-hidden="true"><i></i><b>S</b></span><p class="section-label">Письмо для вас</p><h2>Жеребьёвка готова</h2><p>В письме имя вашего получателя и его желания. Другие участники его не увидят.</p><button class="btn" id="reveal-recipient" aria-controls="recipient-letter">Узнать, кому дарю</button>';
   card.append(cover,letter);
   cover.querySelector('button').onclick=()=>{
     try{sessionStorage.setItem(key,'1');}catch{}

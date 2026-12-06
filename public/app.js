@@ -37,7 +37,7 @@ function authView() {
   app.innerHTML = `
     <div class="auth-layout">
       <section class="auth-intro">
-        <p class="section-label">Вместе ждём Новый год</p>
+        <p class="section-label">Подарки к Новому году</p>
         <h1>Тайный Санта<br>для вашей компании</h1>
         <p>Договоритесь о бюджете, напишите пожелания и узнайте, кому вы дарите подарок.</p>
         <ol class="how-it-works">
@@ -88,7 +88,7 @@ async function home() {
   const giftDate=new Date(Date.now()+21*86400000).toLocaleDateString('en-CA');
   app.innerHTML = `
     <div class="page-heading">
-      <div class="welcome-copy"><p class="eyebrow">Вместе ждём Новый год</p><h1>У каждого будет<br>свой Тайный Санта</h1><p>Соберите друзей, загадайте подарки и сохраните сюрприз до самой встречи.</p></div>
+      <div class="welcome-copy"><p class="eyebrow">Подарки к Новому году</p><h1>Соберите друзей<br>на Тайного Санту</h1><p>Создайте группу и отправьте ссылку друзьям. После жеребьёвки каждый узнает, кому готовить подарок.</p></div>
       ${giftScene()}
       <button class="btn" id="show-create">Создать группу</button>
     </div>
