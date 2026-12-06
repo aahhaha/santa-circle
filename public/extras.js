@@ -1,3 +1,15 @@
+function giftScene(extraClass = '') {
+  return `<button type="button" class="gift-scene gift-play ${extraClass}" aria-label="Открыть новогодний подарок"><span class="gift-halo" aria-hidden="true"></span><span class="gift" aria-hidden="true"><i class="bow"></i></span><span class="gift-surprise" aria-hidden="true">С Новым годом!</span>${Array.from({length:6},(_,i)=>`<span class="gift-spark spark-${i}" aria-hidden="true">✦</span>`).join('')}<span class="gift-caption" aria-hidden="true">Здесь маленький сюрприз</span></button>`;
+}
+
+document.addEventListener('click', event => {
+  const gift=event.target.closest('.gift-play');
+  if (!gift || gift.classList.contains('is-unwrapped')) return;
+  gift.classList.add('is-unwrapped');
+  gift.setAttribute('aria-label','С Новым годом! Открыть подарок ещё раз');
+  setTimeout(()=>gift.classList.remove('is-unwrapped'),2200);
+});
+
 function avatarMarkup(person) {
   return person.avatar
     ? `<img class="avatar avatar-photo" src="${esc(person.avatar)}" alt="Фото ${esc(person.name)}">`

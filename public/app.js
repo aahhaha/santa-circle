@@ -37,7 +37,7 @@ function authView() {
   app.innerHTML = `
     <div class="auth-layout">
       <section class="auth-intro">
-        <p class="section-label">Santa Circle</p>
+        <p class="section-label">Вместе ждём Новый год</p>
         <h1>Тайный Санта<br>для вашей компании</h1>
         <p>Договоритесь о бюджете, напишите пожелания и узнайте, кому вы дарите подарок.</p>
         <ol class="how-it-works">
@@ -45,7 +45,7 @@ function authView() {
           <li><strong>Заполните вишлист</strong><span>Добавьте идеи и то, что вам не подходит.</span></li>
           <li><strong>Проведите жеребьёвку</strong><span>Каждый увидит только своего получателя.</span></li>
         </ol>
-        <div class="gift-scene auth-gift" aria-hidden="true"><div class="gift"><i class="bow"></i></div></div><p class="auth-note">Организатор тоже участвует. Чужие пары ему не видны.</p>
+        ${giftScene('auth-gift')}<p class="auth-note">Организатор тоже участвует. Чужие пары ему не видны.</p>
       </section>
       <section class="card auth">
         <div class="tabs">
@@ -88,8 +88,8 @@ async function home() {
   const giftDate=new Date(Date.now()+21*86400000).toLocaleDateString('en-CA');
   app.innerHTML = `
     <div class="page-heading">
-      <div class="welcome-copy"><h1>Подарки начинаются<br>с вашей компании</h1><p>Создайте группу, пригласите друзей и проведите Тайного Санту.</p></div>
-      <div class="gift-scene" aria-hidden="true"><div class="gift"><i class="bow"></i></div></div>
+      <div class="welcome-copy"><p class="eyebrow">Вместе ждём Новый год</p><h1>У каждого будет<br>свой Тайный Санта</h1><p>Соберите друзей, загадайте подарки и сохраните сюрприз до самой встречи.</p></div>
+      ${giftScene()}
       <button class="btn" id="show-create">Создать группу</button>
     </div>
     <section class="card create-panel" id="create-panel" hidden>

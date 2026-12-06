@@ -92,7 +92,7 @@ const server = http.createServer(async (req,res) => {
       return send({ok:true});
     }
     if (!url.pathname.startsWith('/api/')) {
-      const assets = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/sw.js':'sw.js','/extras.js':'extras.js','/fonts/manrope.ttf':'fonts/manrope.ttf','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
+      const assets = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/holiday.css':'holiday.css','/winter-garland.svg':'winter-garland.svg','/sw.js':'sw.js','/extras.js':'extras.js','/fonts/manrope.ttf':'fonts/manrope.ttf','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
       const file=assets[url.pathname];
       if (!file) return send({error:'Страница не найдена.'},404);
       const types={'.ttf':'font/ttf','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
