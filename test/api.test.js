@@ -12,6 +12,9 @@ test('multi-account exchange, authorization, chat privacy and progress', async t
     const response=await fetch('http://127.0.0.1:3197/api'+path,{method:method||(data?'POST':'GET'),headers:{...(cookie?{cookie}:{}),...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined});
     return {status:response.status,body:await response.json(),cookie:response.headers.get('set-cookie')?.split(';')[0]};
   };
+  const health=await fetch('http://127.0.0.1:3197/health');
+  assert.equal(health.status,200);
+  assert.deepEqual(await health.json(),{ok:true});
   assert.equal((await request('/groups')).status,401);
   const users=[];
   for(let i=0;i<5;i++) {
@@ -37,7 +40,7 @@ test('multi-account exchange, authorization, chat privacy and progress', async t
   for(const u of users.slice(0,4)) {
     const view=(await request('/groups/'+gid,undefined,u.cookie)).body;
     assert.ok(view.recipient.receiver!==u.id);
-    assert.ok(view.members.every(m=>Object.keys(m).sort().join(',')==='id,name'));
+    assert.ok(view.members.every(m=>Object.keys(m).sort().join(',')==='avatar,id,name'));
     assert.equal(view.pairs,undefined);
     assert.equal(view.recipient.giver,undefined);
     assert.equal(view.members.some(m=>'wishes' in m || 'email' in m),false);
@@ -62,7 +65,45 @@ test('multi-account exchange, authorization, chat privacy and progress', async t
   assert.deepEqual(group.progress,{total:4,bought:1,received:1});
   assert.equal((await request('/groups/'+gid+'/exclusions',{exclusions:[]},owner.cookie)).status,400);
   assert.equal((await request('/groups/'+gid,undefined,users[1].cookie,'DELETE')).status,403);
-  assert.equal((await request('/groups/'+gid,undefined,owner.cookie,'DELETE')).status,200);
+
+  const avatar='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+  const profile=await request('/profile',{name:'Updated name',avatar},owner.cookie);
+  assert.equal(profile.status,200);
+  assert.equal(profile.body.avatar,avatar);
+  assert.equal((await request('/me',undefined,owner.cookie)).body.name,'Updated name');
+  assert.equal((await request('/profile',{name:'Bad',avatar:'data:image/svg+xml;base64,PHN2Zz4='},owner.cookie)).status,400);
+  const wishes=[{title:'Book',comment:'Hardcover',link:'https://example.com/book'},{title:'Tea',comment:'No sugar',link:''}];
+  assert.equal((await request('/groups/'+gid+'/wishlist',{items:wishes,avoid:'No mugs',size:'M'},receiver.cookie)).status,200);
+  const recipientView=(await request('/groups/'+gid,undefined,owner.cookie)).body;
+  assert.deepEqual(recipientView.recipient.items,wishes);
+  assert.equal(recipientView.members.some(m=>'items' in m),false);
+  assert.equal((await request('/groups/'+gid+'/wishlist',{items:[{title:'Bad',link:'javascript:alert(1)'}]},receiver.cookie)).status,400);
+  const ownNotes=(await request('/notifications',undefined,owner.cookie)).body;
+  assert.ok(ownNotes.some(note=>note.kind==='draw'));
+  assert.ok(ownNotes.some(note=>note.kind==='message'));
+  assert.ok(ownNotes.every(note=>!('user_id' in note)&&!('author' in note)&&!('giver' in note)));
+  assert.ok(ownNotes.every(note=>!note.body.includes('Secret message')&&!note.body.includes(receiver.id)));
+  assert.deepEqual((await request('/notifications',undefined,users[4].cookie)).body,[]);
+  await request('/notifications/read',{},owner.cookie);
+  assert.ok((await request('/notifications',undefined,owner.cookie)).body.every(note=>note.seen));
+  const push=(await request('/push',undefined,owner.cookie)).body;
+  assert.ok(push.publicKey.length>80);
+  assert.equal(push.privateKey,undefined);
+  assert.equal((await request('/push',{subscription:{endpoint:'https://127.0.0.1/private'}},owner.cookie)).status,400);
+
+  // Removing an active organizer must erase personal data without dangling pairs.
   assert.equal((await request('/account',undefined,owner.cookie,'DELETE')).status,200);
   assert.equal((await request('/me',undefined,owner.cookie)).status,401);
+  assert.equal((await request('/login',{email:owner.email,password:'good-password'})).status,401);
+  const remaining=(await request('/groups/'+gid,undefined,users[1].cookie)).body;
+  assert.equal(remaining.drawn,false);
+  assert.equal(remaining.isOwner,true);
+  assert.equal(remaining.members.length,3);
+  assert.equal(remaining.recipient,null);
+  assert.deepEqual(remaining.exclusions,[]);
+  assert.ok(remaining.members.every(m=>m.id!==owner.id));
+  assert.equal((await request('/groups/'+gid+'/chat?side=giver',undefined,users[1].cookie)).status,400);
+  assert.equal((await request('/groups/'+gid+'/draw',{},users[1].cookie)).status,200);
+  assert.equal((await request('/groups/'+gid,undefined,users[1].cookie)).body.progress.total,3);
+  assert.equal((await request('/groups/'+gid,undefined,users[1].cookie,'DELETE')).status,200);
 });

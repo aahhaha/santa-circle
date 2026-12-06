@@ -27,7 +27,10 @@ function bindForm(id, fn) {
 }
 function click(id, fn) { document.querySelector('#'+id)?.addEventListener('click',async () => { try { await fn(); } catch(e) { toast(e.message,true); } }); }
 function accountView() {
-  account.innerHTML=user?`<span class="account-name">${esc(user.name)}</span><button class="text-btn" id="logout">Выйти</button>`:'<span class="header-note">Обмен подарками</span>';
+  account.innerHTML=user?`<button class="profile-button" id="profile">${avatarMarkup(user)}<span class="account-name">${esc(user.name)}</span></button><button class="text-btn" id="notifications">Уведомления</button><button class="text-btn" id="logout">Выйти</button>`:'<span class="header-note">Обмен подарками</span>';
+  click('profile',profileDialog);
+  click('notifications',inboxDialog);
+  if(user) updateNotificationCount().catch(()=>{});
   click('logout',async()=>{await api('/logout',{});user=null;currentGroup=null;accountView();authView();});
 }
 function authView() {
@@ -125,7 +128,7 @@ async function home() {
         </form>
       </aside>
     </div>
-    <details class="account-settings"><summary>Настройки аккаунта</summary><button class="text-btn danger" id="delete-account">Удалить аккаунт</button></details>`;
+    <div class="account-settings"><button class="text-btn" id="account-profile">Настройки аккаунта</button></div>`;
   app.querySelectorAll('[data-group]').forEach(button => {
     button.onclick=()=>openGroup(button.dataset.group).then(()=>window.scrollTo(0,0)).catch(error=>toast(error.message,true));
   });
@@ -149,6 +152,7 @@ async function home() {
     window.scrollTo(0,0);
     toast('Вы вступили в группу');
   });
+  click('account-profile',profileDialog);
   click('delete-account',async()=>{
     if(!confirm('Удалить аккаунт и созданные вами незапущенные группы? Отменить удаление нельзя.')) return;
     await api('/account',undefined,'DELETE');
@@ -195,7 +199,7 @@ async function openGroup(gid) {
     <span class="badge">${countPeople(g.members.length)}</span>
     </div>
     <div class="members">${g.members.map(m=>`<span class="person">
-    <span class="avatar">${esc(m.name[0].toUpperCase())}</span>${esc(m.name)}${m.id===user.id?' (вы)':''}</span>`).join('')}</div>
+    ${avatarMarkup(m)}${esc(m.name)}${m.id===user.id?' (вы)':''}</span>`).join('')}</div>
     <p class="hint">После жеребьёвки добавить участников нельзя.</p>${g.isOwner&&!g.drawn?`<hr class="separator">
     <h3>Исключения для жеребьёвки</h3>
     <p class="hint">Выбранные люди не дарят друг другу. Например, можно исключить пару.</p>
@@ -236,17 +240,7 @@ async function openGroup(gid) {
     </section>`:''}<section class="card">
     <h2>Мои желания</h2>
     <p>Этот список увидит ваш Тайный Санта.</p>
-    <form id="wish-form">
-    <label for="wishes">Что подарить</label>
-    <textarea id="wishes" name="wishes" maxlength="1500" placeholder="Напишите несколько идей">${esc(wish.wishes)}</textarea>
-    <label for="avoid">Что не дарить</label>
-    <textarea id="avoid" name="avoid" maxlength="500" placeholder="Например, продукты с орехами">${esc(wish.avoid)}</textarea>
-    <label for="size">Размеры и детали</label>
-    <input id="size" name="size" maxlength="100" value="${esc(wish.size)}" placeholder="Например, футболка M">
-    <label for="link">Ссылка на подарок</label>
-    <input id="link" name="link" type="url" maxlength="500" value="${esc(wish.link)}" placeholder="https://…">
-    <button type="submit" class="btn form-foot">Сохранить</button>
-    </form>
+    ${wishlistEditorFields(wish)}
     </section>
     </div>
     <div class="stack">${g.drawn?`<section class="card recipient">
@@ -255,15 +249,12 @@ async function openGroup(gid) {
     <p>Получатель не знает, кто его Санта.</p>
     <div class="wish-details">
     <h3>Пожелания</h3>
-    <p class="wishlist-text">${esc(g.recipient.wishes||'Пожеланий пока нет. Спросите в чате, что подарить.')}</p>
+    ${recipientItems(g.recipient)}
     <dl>
     <dt>Лучше не дарить</dt>
     <dd>${esc(g.recipient.avoid||'Не указано')}</dd>
     <dt>Размеры и детали</dt>
-    <dd>${esc(g.recipient.size||'Не указано')}</dd>${g.recipient.link?`<dt>Ссылка из вишлиста</dt>
-    <dd>
-    <a href="${esc(g.recipient.link)}" target="_blank" rel="noopener noreferrer">Открыть пожелание</a>
-    </dd>`:''}</dl>
+    <dd>${esc(g.recipient.size||'Не указано')}</dd></dl>
     </div>
     </section>
     <section class="card">
@@ -300,7 +291,7 @@ async function openGroup(gid) {
   if(chat) main.append(chat);
   const editor=document.createElement('details');
   editor.className='card wishlist-editor';
-  editor.open=!g.wishlist.wishes;
+  editor.open=!g.wishlist.items?.length;
   const summary=document.createElement('summary');
   summary.innerHTML='<span>Мои желания</span><span class="summary-action">Изменить</span>';
   editor.append(summary);
@@ -355,7 +346,7 @@ async function openGroup(gid) {
   columns.replaceChildren(main,side);
   click('back',home);click('refresh',()=>openGroup(gid));
   click('copy-invite',async()=>{const link=location.origin+'/?join='+g.code;try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована.');}catch{prompt('Скопируйте приглашение:',link);}});
-  bindForm('wish-form',async data=>{await api('/groups/'+gid+'/wishlist',data);toast('Желания сохранены.');});
+  bindWishlist(gid);
   click('delete-group',async()=>{if(confirm('Удалить группу вместе с жеребьёвкой и сообщениями? Восстановить её не получится.')) {await api('/groups/'+gid,undefined,'DELETE');await home();}});
   if(g.isOwner&&!g.drawn) {
     function exclusionsView() {
@@ -365,7 +356,16 @@ async function openGroup(gid) {
     }
     exclusionsView();
     bindForm('exclude-form',async({a,b})=>{if(a===b)throw new Error('Выберите двух разных участников.');const next=[...exclusions];if(!next.some(p=>p.includes(a)&&p.includes(b)))next.push([a,b]);await api('/groups/'+gid+'/exclusions',{exclusions:next});exclusions=next;exclusionsView();});
-    click('draw',async()=>{if(confirm('Все на месте? Провести жеребьёвку? Повторного запуска не будет.')){await api('/groups/'+gid+'/draw',{});await openGroup(gid);toast('Жеребьёвка проведена');}});
+    click('draw',()=>{
+      const dialog=showDialog('<h2>Провести жеребьёвку?</h2><p>Проверьте, что все вступили в группу и исключения сохранены. После запуска добавить участников и повторить жеребьёвку не получится.</p><button class="btn form-foot" id="confirm-draw">Да, распределить подарки</button>');
+      click('confirm-draw',async()=>{
+        const button=dialog.querySelector('#confirm-draw');
+        if(button.disabled)return;
+        button.disabled=true;
+        try{await api('/groups/'+gid+'/draw',{});dialog.close();await openGroup(gid);toast('Жеребьёвка проведена');}
+        finally{button.disabled=false;}
+      });
+    });
   }
   if(g.drawn) {
     for(const kind of ['bought','received']) document.querySelector('#'+kind).onchange=async event=>{const checked=event.target.checked;try{await api('/groups/'+gid+'/status',{kind,value:checked});await openGroup(gid);}catch(e){event.target.checked=!checked;toast(e.message,true);}};
@@ -383,4 +383,14 @@ async function loadChat(gid) {
   if(node.innerHTML!==html){node.innerHTML=html;node.scrollTop=node.scrollHeight;}
 }
 setInterval(()=>{if(currentGroup&&document.querySelector('#chat-log')&&!document.hidden)loadChat(currentGroup).catch(()=>{});},5000);
-(async()=>{try{user=await api('/me');accountView();await home();}catch{user=null;accountView();authView();}})();
+setInterval(()=>{if(user&&!document.hidden)updateNotificationCount().catch(()=>{});},30000);
+(async()=>{
+  try { user=await api('/me'); }
+  catch { user=null; accountView(); authView(); return; }
+  accountView();
+  try {
+    await home();
+    const group=new URLSearchParams(location.search).get('group');
+    if(group) await openGroup(group);
+  } catch(error) { toast(error.message,true); }
+})();

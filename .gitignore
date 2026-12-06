@@ -2,3 +2,6 @@ data/
 *.sqlite*
 .env
 node_modules/
+preview.png
+CHECKPOINT.md
+COMMIT_PLAN.md
