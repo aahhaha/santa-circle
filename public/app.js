@@ -27,7 +27,7 @@ function bindForm(id, fn) {
 }
 function click(id, fn) { document.querySelector('#'+id)?.addEventListener('click',async () => { try { await fn(); } catch(e) { toast(e.message,true); } }); }
 function accountView() {
-  account.innerHTML=user?`<button class="profile-button" id="profile" aria-label="Профиль: ${esc(user.name)}">${avatarMarkup(user)}<span class="account-name">${esc(user.name)}</span></button><button class="text-btn" id="notifications">Уведомления</button><button class="text-btn" id="logout">Выйти</button>`:'<span class="header-note">Обмен подарками</span>';
+  account.innerHTML=user?`<button class="profile-button" id="profile" aria-label="Профиль: ${esc(user.name)}" title="Профиль: ${esc(user.name)}">${avatarMarkup(user)}</button><button class="icon-button notification-button" id="notifications" aria-label="Уведомления" title="Уведомления">${uiIcon('bell')}<span class="notification-count" aria-hidden="true" hidden></span></button><button class="text-btn" id="logout">Выйти</button>`:'<span class="header-note">Обмен подарками</span>';
   click('profile',profileDialog);
   click('notifications',inboxDialog);
   if(user) updateNotificationCount().catch(()=>{});
@@ -112,10 +112,10 @@ async function home() {
             <span class="group-monogram" aria-hidden="true">${esc(g.name[0])}</span>
             <span class="group-description">
               <span class="group-title">${esc(g.name.replaceAll(' — ',': '))}</span>
-              <span class="group-meta"><span>${countPeople(g.members.length)}</span><span>${money(g.budget)}</span><span>Вручение ${date(g.giftDate)}</span></span>
+              <span class="group-meta"><span>${uiIcon('people')}${countPeople(g.members.length)}</span><span>${uiIcon('wallet')}${money(g.budget)}</span><span title="Дата вручения">${uiIcon('calendar')}<span class="sr-only">Вручение </span>${date(g.giftDate)}</span></span>
               <span class="group-role">${g.isOwner?'Вы организатор':'Вы участник'}</span>
             </span>
-            <span class="group-state ${g.drawn?'ready':''}">${g.drawn?'Посмотреть получателя':'Сбор участников'}</span>
+            <span class="group-state ${g.drawn?'ready':''}">${g.drawn?'Посмотреть получателя':'Сбор участников'}${uiIcon(g.drawn?'arrow':'people')}</span>
           </button>`).join(''):`<div class="empty"><h2>У вас пока нет групп</h2><p>Создайте группу или введите код приглашения.</p></div>`}
         <p class="directory-note">В каждой группе своя жеребьёвка, бюджет и список желаний.</p>
       </section>

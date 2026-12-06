@@ -69,7 +69,7 @@ test('interface connects profile, wishlist items, draw and inbox to the real API
   click('#profile');
   await wait(()=>query('#profile-form'));
   value('#profile-name','New name');submit('#profile-form');
-  await wait(()=>query('#profile .account-name')?.textContent==='New name');
+  await wait(()=>query('#profile')?.getAttribute('aria-label')==='Профиль: New name');
   assert.equal((await api('/me')).body.name,'New name');
   await wait(()=>query('#draw'));
   click('#draw');
@@ -84,6 +84,8 @@ test('interface connects profile, wishlist items, draw and inbox to the real API
   assert.equal(query('.recipient-items h3').textContent,'Friend wish');
   click('#notifications');
   await wait(()=>query('.notification-list'));
+  await wait(()=>query('#notifications .notification-count')?.hidden===true);
+  assert.ok(query('#notifications svg'), 'Reading notifications preserves the bell icon');
   assert.ok(query('.notification-list').textContent.includes('Жеребьёвка проведена'));
   assert.equal(query('.notification-list').textContent.includes('Friend 0'),false);
   click('#close-dialog');

@@ -1,3 +1,60 @@
+function uiIcon(name) {
+  const paths = {
+    bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    logout:'<path d="M9 4H4v16h5M14 8l4 4-4 4M8 12h13"/>',
+    settings:'<path d="m9 3-1 3-3 1-2 5 2 5 3 1 1 3h6l1-3 3-1 2-5-2-5-3-1-1-3z"/><circle cx="12" cy="12" r="3"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    back:'<path d="m12 5-7 7 7 7M5 12h15"/>',
+    refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/>',
+    link:'<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M16 8l1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+    send:'<path d="m3 3 19 9-19 9 4-9-4-9ZM7 12h15"/>',
+    gift:'<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M3 7h18v4H3zM12 7v14M12 7C2 7 6 0 10 4l2 3c10 0 6-7 2-3z"/>',
+    save:'<path d="m5 12 4 4L19 6"/>',
+    join:'<path d="M15 4h5v16h-5M3 12h12m-4-4 4 4-4 4"/>',
+    people:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-4-5"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18M8 15h2M14 15h2"/>',
+    wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h5"/>',
+    arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    shuffle:'<path d="M3 6h3l12 12h3m-4-4 4 4-4 4M3 18h3l4-4m4-4 4-4h3m-4-4 4 4-4 4"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>'
+  };
+  return `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || paths.gift}</svg>`;
+}
+
+function decorateActions() {
+  const actions = [
+    ['#logout','logout',true], ['#account-profile','settings',true],
+    ['#close-create, #close-dialog','close',true], ['#back','back',true],
+    ['#refresh','refresh',true], ['.remove-wish, [data-remove]','trash',true],
+    ['#chat-form button[type="submit"]','send',true],
+    ['#show-create, #create-form button[type="submit"], #add-wish','plus',false],
+    ['#copy-invite','link',false], ['#join-form button[type="submit"]','join',false],
+    ['#draw, #confirm-draw','shuffle',false], ['#toggle-push, #test-push','bell',false], ['#auth-form button[type="submit"]','join',false], ['#chat-giver','gift',false], ['#chat-receiver','user',false], ['#reveal-recipient','gift',false],
+    ['#delete-group, #profile-delete, #remove-avatar','trash',false],
+    ['#wish-form button[type="submit"], #profile-form button[type="submit"]','save',false],
+    ['#exclude-form button[type="submit"]','plus',false]
+  ];
+  for (const [selector, icon, compact] of actions) {
+    document.querySelectorAll(selector).forEach(button => {
+      if (button.dataset.iconReady) return;
+      button.dataset.iconReady='1';
+      if (compact) {
+        const label=button.getAttribute('aria-label') || button.textContent.trim();
+        button.setAttribute('aria-label',label);
+        button.title=label;
+        button.classList.add('icon-button');
+        button.innerHTML=uiIcon(icon);
+      } else {
+        button.classList.add('with-icon');
+        button.insertAdjacentHTML('afterbegin',uiIcon(icon));
+      }
+    });
+  }
+}
+new MutationObserver(decorateActions).observe(document.body,{childList:true,subtree:true});
+
 function giftScene(extraClass = '') {
   return `<button type="button" class="gift-scene gift-play ${extraClass}" aria-label="Открыть новогодний подарок"><span class="gift-halo" aria-hidden="true"></span><span class="gift" aria-hidden="true"><i class="bow"></i></span><span class="gift-surprise" aria-hidden="true">С Новым годом!</span>${Array.from({length:6},(_,i)=>`<span class="gift-spark spark-${i}" aria-hidden="true">✦</span>`).join('')}<span class="gift-caption" aria-hidden="true">Нажмите на подарок</span></button>`;
 }
@@ -190,7 +247,12 @@ async function updateNotificationCount() {
   if (!user) return;
   const notes = await api('/notifications');
   const button = document.querySelector('#notifications');
-  if (button) button.textContent = notes.some(note => !note.seen) ? `Уведомления (${notes.filter(note => !note.seen).length})` : 'Уведомления';
+  if (button) {
+    const count=notes.filter(note=>!note.seen).length;
+    button.setAttribute('aria-label',count ? 'Уведомления: '+count+' непрочитанных' : 'Уведомления');
+    const badge=button.querySelector('.notification-count');
+    if (badge) { badge.textContent=count>99?'99+':String(count); badge.hidden=!count; }
+  }
 }
 
 async function inboxDialog() {
