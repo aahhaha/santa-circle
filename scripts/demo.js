@@ -20,14 +20,15 @@ for(const person of people) {
   person.id=result.data.id;
 }
 const owner=people[0];
-for(const [name,draw] of [['Наша новогодняя компания',false],['Подарки команды: демо',true]]) {
+const suffix=process.argv.includes('--fresh')?' '+new Date().toISOString().replace('T',' ').slice(5,19):'';
+for(const [name,draw] of [['Наша новогодняя компания'+suffix,false],['Подарки команды: демо'+suffix,true]]) {
   const existing=(await request('/groups',null,owner.cookie)).data.find(g=>g.name===name);
   if(existing) { console.log(`${name}: уже есть, код ${existing.code}`);continue; }
   const {data:{id}}=await request('/groups',{name,budget:5000,drawDate:'2026-12-04',giftDate:'2026-12-25'},owner.cookie);
   const group=(await request('/groups/'+id,null,owner.cookie)).data;
   for(const person of people) {
     if(person!==owner)await request('/join',{code:group.code},person.cookie);
-    await request('/groups/'+id+'/wishlist',{wishes:person.wishes,avoid:person.avoid,size:person.size,link:''},person.cookie);
+    await request('/groups/'+id+'/wishlist',{items:[{title:person.wishes,comment:'',link:''}],avoid:person.avoid,size:person.size},person.cookie);
   }
   if(draw) {
     await request('/groups/'+id+'/exclusions',{exclusions:[[people[0].id,people[1].id]]},owner.cookie);
