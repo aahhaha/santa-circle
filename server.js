@@ -92,10 +92,11 @@ const server = http.createServer(async (req,res) => {
       return send({ok:true});
     }
     if (!url.pathname.startsWith('/api/')) {
-      const assets = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/sw.js':'sw.js','/extras.js':'extras.js','/fonts/manrope.ttf':'fonts/manrope.ttf'};
+      const assets = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/sw.js':'sw.js','/extras.js':'extras.js','/fonts/manrope.ttf':'fonts/manrope.ttf','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
       const file=assets[url.pathname];
       if (!file) return send({error:'Страница не найдена.'},404);
-      res.writeHead(200,{'Cache-Control':'no-cache','Content-Type':file.endsWith('.ttf')?'font/ttf':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8'});
+      const types={'.ttf':'font/ttf','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
+      res.writeHead(200,{'Cache-Control':'no-cache','Content-Type':types[file.slice(file.lastIndexOf('.'))]||'text/html; charset=utf-8'});
       return res.end(readFileSync(join(root,'public',file)));
     }
     if (!['GET','POST','DELETE'].includes(req.method)) fail('Метод не поддерживается.',405);

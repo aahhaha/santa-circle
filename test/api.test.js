@@ -15,6 +15,15 @@ test('multi-account exchange, authorization, chat privacy and progress', async t
   const health=await fetch('http://127.0.0.1:3197/health');
   assert.equal(health.status,200);
   assert.deepEqual(await health.json(),{ok:true});
+  const manifest=await fetch('http://127.0.0.1:3197/manifest.webmanifest');
+  assert.match(manifest.headers.get('content-type'),/application\/manifest\+json/);
+  const install=await manifest.json();
+  assert.equal(install.display,'standalone');
+  for(const icon of install.icons){
+    const response=await fetch('http://127.0.0.1:3197'+icon.src);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type'),'image/png');
+  }
   assert.equal((await request('/groups')).status,401);
   const users=[];
   for(let i=0;i<5;i++) {
